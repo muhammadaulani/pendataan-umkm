@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pendataan UMKM</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons CDN (Optional, but good for attractive design) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .hero-section {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        .hero-section h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+        .hero-section p {
+            font-size: 1.25rem;
+            margin-bottom: 30px;
+        }
+        .card-umkm {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .card-umkm:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px 0;
+            border-top: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="bi bi-shop me-2"></i> UMKMConnect
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('list_umkm') }}">Daftar UMKM</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('add_umkm') }}">Tambah UMKM</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle me-1"></i> {{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">Profil Saya</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-primary text-white me-2" href="{{ url_for('login') }}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-outline-light" href="{{ url_for('register') }}">Register</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="container">
+            <h1>Selamat Datang di UMKMConnect!</h1>
+            <p class="lead">Platform untuk mendata dan mengelola informasi UMKM di seluruh wilayah.</p>
+            <a href="{{ url_for('list_umkm') }}" class="btn btn-light btn-lg me-3">
+                <i class="bi bi-grid-3x3-gap me-2"></i> Lihat Semua UMKM
+            </a>
+            <a href="{{ url_for('add_umkm') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-plus-circle me-2"></i> Daftarkan UMKM Baru
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <!-- Section: Dashboard Overview (Optional, if this is also a dashboard page) -->
+        <section class="mb-5">
+            <h2 class="text-center mb-4">Ringkasan Data UMKM</h2>
+            <div class="row text-center">
+                <div class="col-md-4 mb-3">
+                    <div class="card p-3 shadow-sm border-primary">
+                        <h3 class="card-title text-primary"><i class="bi bi-briefcase-fill me-2"></i> Total UMKM</h3>
+                        <p class="card-text fs-2 fw-bold text-primary">{{ total_umkm_count }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card p-3 shadow-sm border-success">
+                        <h3 class="card-title text-success"><i class="bi bi-check-circle-fill me-2"></i> Aktif</h3>
+                        <p class="card-text fs-2 fw-bold text-success">{{ active_umkm_count }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card p-3 shadow-sm border-warning">
+                        <h3 class="card-title text-warning"><i class="bi bi-hourglass-split me-2"></i> Menunggu Verifikasi</h3>
+                        <p class="card-text fs-2 fw-bold text-warning">{{ pending_umkm_count }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Terbaru Ditambahkan -->
+        <section class="mb-5">
+            <h2 class="text-center mb-4">UMKM Terbaru</h2>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% if latest_umkms %}
+                    {% for umkm in latest_umkms %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm card-umkm" onclick="location.href='{{ url_for('view_umkm', umkm_id=umkm.id) }}'">
+                            <img src="{{ umkm.image_url or 'https://via.placeholder.com/400x250?text=UMKM+Image' }}" class="card-img-top" alt="{{ umkm.name }}">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">{{ umkm.name }}</h5>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <i class="bi bi-tag-fill me-1"></i> {{ umkm.category }} <br>
+                                        <i class="bi bi-geo-alt-fill me-1"></i> {{ umkm.city }}, {{ umkm.province }}
+                                    </small>
+                                </p>
+                                <p class="card-text">{{ umkm.description[:100] }}...</p>
+                                <a href="{{ url_for('view_umkm', umkm_id=umkm.id) }}" class="btn btn-outline-primary btn-sm">Lihat Detail <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 text-center py-5">
+                        <p class="lead">Belum ada UMKM yang terdaftar. <a href="{{ url_for('add_umkm') }}">Daftarkan yang pertama!</a></p>
+                    </div>
+                {% endif %}
+            </div>
+            {% if latest_umkms and latest_umkms|length > 0 %}
+            <div class="text-center mt-4">
+                <a href="{{ url_for('list_umkm') }}" class="btn btn-primary btn-lg">Lihat Semua UMKM <i class="bi bi-arrow-right-circle me-2"></i></a>
+            </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p>&copy; 2024 UMKMConnect. All rights reserved. <i class="bi bi-heart-fill text-danger"></i></p>
+            <ul class="list-inline">
+                <li class="list-inline-item"><a href="#" class="text-decoration-none text-muted">Kebijakan Privasi</a></li>
+                <li class="list-inline-item"><span class="text-muted mx-2">|</span></li>
+                <li class="list-inline-item"><a href="#" class="text-decoration-none text-muted">Syarat & Ketentuan</a></li>
+                <li class="list-inline-item"><span class="text-muted mx-2">|</span></li>
+                <li class="list-inline-item"><a href="#" class="text-decoration-none text-muted">Kontak Kami</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
